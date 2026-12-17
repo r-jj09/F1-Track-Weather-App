@@ -19,6 +19,17 @@
 	const trackIndex = ref(0);
   const isOffSeason = ref(false);
 
+  // Closing the off-season popup is remembered until the next season's calendar loads
+  const OFF_SEASON_KEY = "offSeasonDismissed";
+  const finishedSeason = () => {
+    const last = tracks.value[tracks.value.length - 1];
+    return String(last?.season ?? last?.date?.slice(0, 4) ?? "");
+  };
+  const closeOffSeason = () => {
+    isOffSeason.value = false;
+    localStorage.setItem(OFF_SEASON_KEY, finishedSeason());
+  };
+
 	const swiperInstance = ref(null);
 	const activeIndex = ref(0);
 
@@ -81,7 +92,8 @@
         } else {
           // 👉 No future races = OFF SEASON
           trackIndex.value = tracks.value.length - 1; // last race of the season
-          isOffSeason.value = true;
+          // Stay hidden if it was already closed for this season
+          isOffSeason.value = localStorage.getItem(OFF_SEASON_KEY) !== finishedSeason();
           console.log("Off season! Enjoy winter break!")
         }
       }
@@ -520,7 +532,7 @@
 		</div>
 	</div>
 
-  <OffSeason v-if="isOffSeason"></OffSeason>
+  <OffSeason v-if="isOffSeason" @close="closeOffSeason"></OffSeason>
 
   <SiteFooter />
 </template>

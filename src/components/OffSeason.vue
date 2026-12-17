@@ -1,10 +1,26 @@
-<script setup></script>
+<script setup>
+import { onMounted, onBeforeUnmount } from "vue";
+
+const emit = defineEmits(["close"]);
+
+function onKeydown(e) {
+  if (e.key === "Escape") emit("close");
+}
+
+onMounted(() => window.addEventListener("keydown", onKeydown));
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+</script>
 
 <!-- OffSeason.vue -->
 <template>
-  <div class="off-season-modal">
-    <div class="off-season-content">
-      <div class="label kicker">CHEQUERED FLAG</div>
+  <div class="off-season-modal" @click.self="emit('close')">
+    <div class="off-season-content" role="dialog" aria-modal="true" aria-label="Season's over">
+      <div class="label kicker">
+        <span>CHEQUERED FLAG</span>
+        <button type="button" class="close" aria-label="Close" @click="emit('close')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
       <h2>Season’s over 🥹</h2>
       <p class="label">Enjoy winter break — see you next year on the grid! 🏎️❄️</p>
     </div>
@@ -40,8 +56,20 @@
 }
 
 .kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.6);
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
 }
 
 h2 {
